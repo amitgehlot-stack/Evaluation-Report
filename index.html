@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pair — Post-Interview AI Assist</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/ai-assist.css">
+  <link rel="stylesheet" href="styles/playback.css">
+  <link rel="stylesheet" href="styles/code-review.css">
+  <style>
+    /* Page chrome */
+    #app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top bar */
+    .topbar {
+      height: 60px;
+      background: var(--bg-surface);
+      border-bottom: 0.5px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-5);
+      gap: var(--space-4);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .topbar-left { flex: 1; display: flex; align-items: center; }
+    .topbar-center { flex: 2; display: flex; justify-content: center; align-items: center; }
+    .topbar-right { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: var(--text-2xl);
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .interview-meta {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .interview-meta strong { color: var(--text-primary); font-weight: 500; }
+
+    /* Tabs row */
+    .tabs-row {
+      height: 48px;
+      background: var(--bg-surface);
+      border-bottom: 0.5px solid var(--border-default);
+      display: flex;
+      align-items: flex-end;
+      padding: 0 var(--space-5);
+      gap: var(--space-6);
+      flex-shrink: 0;
+    }
+
+    /* Content area */
+    .content-area {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: var(--bg-page);
+    }
+
+    .tab-panel {
+      display: none;
+      height: 100%;
+    }
+    .tab-panel.active { display: flex; flex-direction: column; }
+
+    /* AI Assist left pane scrollable */
+    .left-pane-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    /* Toast positioning */
+    #toast {
+      bottom: var(--space-6);
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── Top bar ──────────────────────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="wordmark">HackerRank</span>
+    </div>
+    <div class="topbar-center">
+      <span class="interview-meta">
+        <strong>Maya Rodriguez</strong> · Senior Backend Engineer · Interview ended 2 min ago
+      </span>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="kebab-btn" aria-label="More options" aria-haspopup="true">
+        <i class="ti ti-dots-vertical"></i>
+      </button>
+      <button class="btn btn-text btn-sm">Close</button>
+    </div>
+  </header>
+
+  <!-- ── Kebab dropdown ───────────────────────────────────────────────────── -->
+  <div id="kebab-dropdown" class="dropdown" hidden>
+    <button class="dropdown-item" id="kebab-manage-templates">Manage templates</button>
+    <button class="dropdown-item" id="kebab-export-transcript">Export full transcript</button>
+    <button class="dropdown-item" id="kebab-export-mcp">Export interview data via MCP</button>
+    <div class="dropdown-divider"></div>
+    <button class="dropdown-item dropdown-item--danger" id="kebab-reset">Reset prototype</button>
+  </div>
+
+  <!-- ── Tabs row ─────────────────────────────────────────────────────────── -->
+  <nav class="tabs-row" role="tablist">
+    <button class="tab active" data-tab="ai-assist" role="tab" aria-selected="true">AI Assist</button>
+    <button class="tab" data-tab="playback" role="tab" aria-selected="false">Playback</button>
+    <button class="tab" data-tab="code-review" role="tab" aria-selected="false">Code Review</button>
+  </nav>
+
+  <!-- ── Content area ─────────────────────────────────────────────────────── -->
+  <main class="content-area">
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- AI ASSIST TAB                                                        -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-ai-assist" class="tab-panel active" role="tabpanel">
+      <div class="aia-split">
+
+        <!-- ── LEFT 60% · EVALUATION PANEL ──────────────────────────────── -->
+        <section class="eval-panel" aria-label="Evaluation">
+          <div class="eval-scroll" id="eval-scroll">
+            <div id="coverage-card"></div>
+            <div id="phase-cards" class="phase-cards"></div>
+          </div>
+        </section>
+
+        <!-- ── Vertical divider ─────────────────────────────────────────── -->
+        <div class="aia-divider" role="separator" aria-orientation="vertical"></div>
+
+        <!-- ── RIGHT 40% · CHAT PANEL ───────────────────────────────────── -->
+        <section class="chat-panel" aria-label="AI chat">
+          <div class="chat-scroll" id="chat-scroll">
+            <div class="chat-thread" id="chat-thread"></div>
+          </div>
+
+          <div class="chat-dock">
+            <!-- CTA + suggestion chips (state-dependent) -->
+            <div class="chat-actions" id="chat-actions">
+              <button class="btn btn-primary btn-md chat-cta" id="generate-draft-btn">
+                <i class="ti ti-sparkles"></i>
+                Generate scorecard draft
+              </button>
+              <div class="chips-row" id="suggestion-chips"></div>
+            </div>
+
+            <div class="chat-input-wrap">
+              <textarea
+                class="chat-input"
+                id="chat-input"
+                placeholder="Ask anything about the interview…"
+                rows="1"
+                aria-label="Ask about the interview"
+              ></textarea>
+              <button class="chat-send-btn" id="chat-send-btn" aria-label="Send">
+                <i class="ti ti-send"></i>
+              </button>
+            </div>
+            <div class="chat-hint">Generated content can be edited</div>
+          </div>
+        </section>
+
+      </div><!-- /aia-split -->
+    </div><!-- /tab-ai-assist -->
+
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- PLAYBACK TAB                                                          -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-playback" class="tab-panel" role="tabpanel">
+      <div class="playback-layout">
+
+        <!-- Transcript -->
+        <div class="playback-transcript-pane">
+          <div class="transcript-header">Transcript</div>
+          <div id="transcript-lines"></div>
+        </div>
+
+        <!-- Player -->
+        <div class="playback-player-pane">
+          <div>
+            <div class="player-title">Interview recording</div>
+            <div style="font-size: var(--text-xs); color: var(--text-tertiary); margin-bottom: var(--space-3);">May 15, 2024 · 75 min</div>
+
+            <div class="video-placeholder" style="margin-bottom: var(--space-3);">
+              <span class="video-placeholder-label">Interview recording</span>
+              <div class="video-placeholder-icon" role="button" tabindex="0" aria-label="Play recording">
+                <i class="ti ti-player-play-filled"></i>
+              </div>
+            </div>
+
+            <div class="progress-bar-wrap" style="position:relative;">
+              <div class="progress-bar-fill" style="width: 0%;"></div>
+              <div class="scrubber-dots" id="scrubber-dots"></div>
+            </div>
+
+            <div class="player-controls" style="margin-top: var(--space-3);">
+              <button class="icon-btn" aria-label="Play/Pause">
+                <i class="ti ti-player-play-filled"></i>
+              </button>
+              <span class="video-time">00:00 / 01:15:00</span>
+              <button class="speed-badge" id="playback-speed" style="margin-left:auto;">1x</button>
+            </div>
+
+            <label class="transcript-toggle" style="margin-top: var(--space-3);">
+              <input type="checkbox" checked>
+              <span>Show transcript</span>
+            </label>
+          </div>
+
+          <!-- Flagged moments -->
+          <div>
+            <div style="font-size: var(--text-xs); font-weight:500; color: var(--text-tertiary); text-transform:uppercase; letter-spacing:0.04em; margin-bottom: var(--space-2);">Interviewer-flagged moments</div>
+            <div style="display:flex; flex-direction:column; gap: var(--space-2);">
+              <div style="display:flex; align-items:baseline; gap: var(--space-2); font-size: var(--text-sm);">
+                <i class="ti ti-flag-filled" style="color: var(--accent-flag); font-size:11px; flex-shrink:0;"></i>
+                <span style="flex:1; color: var(--text-primary);">Reproduced the bug from the UI before opening any file.</span>
+                <span class="timestamp" data-ts="02:14">02:14</span>
+              </div>
+              <div style="display:flex; align-items:baseline; gap: var(--space-2); font-size: var(--text-sm);">
+                <i class="ti ti-flag-filled" style="color: var(--accent-flag); font-size:11px; flex-shrink:0;"></i>
+                <span style="flex:1; color: var(--text-primary);">Asked the AI for three approaches with pros/cons before committing.</span>
+                <span class="timestamp" data-ts="14:23">14:23</span>
+              </div>
+              <div style="display:flex; align-items:baseline; gap: var(--space-2); font-size: var(--text-sm);">
+                <i class="ti ti-flag-filled" style="color: var(--accent-flag); font-size:11px; flex-shrink:0;"></i>
+                <span style="flex:1; color: var(--text-primary);">Caught AI deviation mid-build and redirected back to plan.</span>
+                <span class="timestamp" data-ts="18:09">18:09</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /tab-playback -->
+
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- CODE REVIEW TAB                                                       -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div id="tab-code-review" class="tab-panel" role="tabpanel">
+      <div class="cr-layout">
+
+        <!-- File tree -->
+        <div class="cr-file-tree">
+          <div class="cr-file-tree-title">Files touched</div>
+          <div class="cr-file active" data-file="sort.ts" tabindex="0">
+            <i class="ti ti-file-code" style="color: var(--text-tertiary);"></i>
+            <span>sort.ts</span>
+            <div class="cr-file-changed" style="margin-left:auto;"></div>
+          </div>
+          <div class="cr-file" data-file="sort.test.ts" tabindex="0">
+            <i class="ti ti-file-code" style="color: var(--text-tertiary);"></i>
+            <span>sort.test.ts</span>
+            <div class="cr-file-changed" style="margin-left:auto;"></div>
+          </div>
+          <div class="cr-file" data-file="Activity.tsx" tabindex="0">
+            <i class="ti ti-file-code" style="color: var(--text-tertiary);"></i>
+            <span>Activity.tsx</span>
+          </div>
+          <div class="cr-file" data-file="List.tsx" tabindex="0">
+            <i class="ti ti-file-code" style="color: var(--text-tertiary);"></i>
+            <span>List.tsx</span>
+          </div>
+        </div>
+
+        <!-- Diff viewer -->
+        <div class="cr-diff-pane">
+          <div class="cr-diff-meta" id="diff-meta"></div>
+          <div class="diff-table">
+            <div class="diff-side">
+              <div class="diff-side-header">Before</div>
+              <div id="diff-before"></div>
+            </div>
+            <div class="diff-side">
+              <div class="diff-side-header">After</div>
+              <div id="diff-after"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /tab-code-review -->
+
+  </main><!-- /content-area -->
+
+
+  <!-- ════════════════════════════════════════════════════════════════════════ -->
+  <!-- MODALS                                                                   -->
+  <!-- ════════════════════════════════════════════════════════════════════════ -->
+  <div id="modal-overlay" class="modal-overlay" hidden aria-modal="true" role="dialog">
+
+    <!-- Template setup modal -->
+    <div id="modal-template" class="modal">
+      <div class="modal-head">
+        <span class="modal-title">Match your team's scorecard format</span>
+        <button class="icon-btn" id="modal-close-btn" aria-label="Close">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+      <p class="modal-subtitle">We'll structure the draft to match your team's scorecard. Choose one:</p>
+
+      <!-- Option 1 · saved templates -->
+      <div class="tpl-option">
+        <label class="tpl-label" for="template-saved-select">Use a saved template</label>
+        <select class="select tpl-select" id="template-saved-select"></select>
+      </div>
+
+      <div class="tpl-or"><span>or</span></div>
+
+      <!-- Option 2 · paste your own -->
+      <div class="tpl-option">
+        <div class="tpl-option-head">
+          <label class="tpl-label" for="template-textarea">Paste your own</label>
+          <button class="btn btn-text btn-sm tpl-sample-link" id="template-sample-link">Use a sample template</button>
+        </div>
+        <textarea
+          class="textarea"
+          id="template-textarea"
+          rows="7"
+          placeholder="Paste your ATS scorecard fields here…"
+        ></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <!-- Option 3 · skip (less prominent) -->
+        <button class="btn btn-text tpl-skip" id="modal-skip-btn">
+          Skip — use generic format
+        </button>
+        <div class="modal-footer-right">
+          <button class="btn btn-ghost btn-sm" id="modal-cancel-btn">Cancel</button>
+          <button class="btn btn-primary btn-md" id="modal-generate-btn">Generate draft</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Placeholder modal (coming soon / MCP stub) -->
+    <div id="modal-placeholder" class="modal" hidden>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: var(--space-1);">
+        <span class="modal-title" id="modal-ph-title">Coming soon</span>
+        <button class="icon-btn" id="modal-ph-close" aria-label="Close">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+      <p class="modal-subtitle" id="modal-ph-body" style="white-space: pre-line;"></p>
+      <div style="text-align:right; margin-top: var(--space-4);">
+        <button class="btn btn-ghost btn-sm" id="modal-ph-ok">OK</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+</div><!-- /#app -->
+
+<script src="scripts/data.js"></script>
+<script src="scripts/ai-flows.js"></script>
+<script src="scripts/interactions.js"></script>
+<script>
+  // Placeholder modal (kebab "coming soon" / MCP stub) close wiring
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('modal-ph-close').addEventListener('click', hideModal);
+    document.getElementById('modal-ph-ok').addEventListener('click', hideModal);
+  });
+</script>
+</body>
+</html>
