@@ -1,0 +1,91 @@
+/* Fonts — inherited from pair-sh-demo (Geist / Kalice / Geist Mono) */
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap');
+@import url('https://db.onlinewebfonts.com/c/3dd98a930e4e741d6d09cd53613ff641?family=Kalice');
+
+:root {
+  /* ─── Dark surfaces (pair-sh-demo Root tokens) ─────────────────────────── */
+  --bg-page:       #141419;   /* Root · BG Theme  */
+  --bg-surface:    #202025;   /* Root · BG Light  */
+  --bg-subtle:     #1A1A1F;   /* between theme and light */
+  --bg-muted:      #2C2C31;   /* Root · BG Heavy (hover / pills) */
+
+  --border-subtle:  rgba(255,255,255,0.06);
+  --border-default: #39393D;  /* Root · Border Light */
+  --border-strong:  #535458;  /* Root · Border Heavy */
+
+  /* ─── Text ─────────────────────────────────────────────────────────────── */
+  --text-primary:   #F2F2F2;  /* Theme Inverse accent */
+  --text-secondary: #9D9DA0;  /* Accent Medium */
+  --text-tertiary:  #7F7F82;  /* Accent Light */
+  --text-disabled:  #5A5A5E;
+
+  /* ─── Accent / brand ───────────────────────────────────────────────────── */
+  --accent-primary:        #AEF96C;   /* Actions · primary default (lime) */
+  --accent-primary-hover:  #C2FD9F;
+  --accent-primary-active: #CDFEB5;
+  --accent-primary-text:   #141419;   /* dark text on lime */
+
+  --accent-link: #4D77FF;   /* Info · action (blue) */
+  --accent-flag: #F5C800;   /* Warning (amber) */
+
+  /* ─── Status (signals) ─────────────────────────────────────────────────── */
+  --status-captured: #05C770;   /* Positive · state bold */
+  --status-concern:  #E12A43;   /* Destructive */
+  --status-neutral:  #7F7F82;   /* Accent Light */
+
+  /* ─── Typography ───────────────────────────────────────────────────────── */
+  --font-sans:  "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Kalice", ui-serif, Georgia, serif;
+  --font-mono:  "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --text-xs:  11px;
+  --text-sm:  12px;
+  --text-base: 13px;
+  --text-md:  14px;
+  --text-lg:  15px;
+  --text-xl:  18px;
+  --text-2xl: 22px;
+  --text-3xl: 28px;
+
+  /* ─── Spacing ──────────────────────────────────────────────────────────── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ─── Radii ────────────────────────────────────────────────────────────── */
+  --radius-sm:   4px;
+  --radius-md:   6px;
+  --radius-lg:   10px;
+  --radius-xl:   14px;
+  --radius-pill: 999px;
+
+  /* ─── Transitions ──────────────────────────────────────────────────────── */
+  --transition: all 200ms ease-out;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--text-primary);
+  background: var(--bg-page);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ensure [hidden] always wins over display rules set in CSS */
+[hidden] { display: none !important; }
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
