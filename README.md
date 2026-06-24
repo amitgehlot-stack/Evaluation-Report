@@ -1,24 +1,26 @@
 # Pair — Post-Interview AI Assist Prototype
 
-A fully interactive prototype of the post-interview experience for Pair, HackerRank's live human interview product. Built as a stakeholder review artifact and engineering reference. Open `index.html` directly in any browser — no build step, no server required.
+A fully interactive prototype of the post-interview experience for Pair, HackerRank's live human interview product. Built as a stakeholder review artifact and engineering reference. No build step, no server required.
+
+## Two views
+
+| File | What it is |
+|---|---|
+| **`index.html`** | The **Figma "Report" design** ([node 0-3571](https://www.figma.com/design/3HTaKNcjeybzwCtHmXwHEa/Report?node-id=0-3571)) — candidate Priya Nair, tabs for AI Assist / Interview Playback / Code Review. Styles in `styles/report.css`. |
+| **`prototype.html`** | The original interactive prototype (candidate Maya Rodriguez) described in detail below. Styles in `styles/{tokens,components,ai-assist,playback,code-review}.css`, scripts in `scripts/`. |
+
+```
+open index.html       # Figma Report design
+open prototype.html   # original prototype
+```
+
+Or serve locally to avoid any file:// quirks: `npx serve .`
 
 ---
 
-## How to open
+## The original prototype (`prototype.html`)
 
-```
-open index.html
-```
-
-Or serve locally to avoid any file:// quirks:
-
-```
-npx serve .
-```
-
----
-
-## The three tabs
+### The three tabs
 
 **AI Assist** (default) — The primary surface. A 60/40 split: an **Evaluation panel** (left) of skill-signal coverage, and a **Chat panel** (right) for Q&A and scorecard drafting. Each panel scrolls independently.
 
