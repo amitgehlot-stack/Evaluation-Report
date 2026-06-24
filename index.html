@@ -7,7 +7,22 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <link rel="stylesheet" href="styles/report.css">
 </head>
-<body>
+<body class="loading">
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE LOADER — shown while the report is "built", then fades to reveal it  -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div id="loader" class="loader" role="status" aria-live="polite" aria-label="Building the interview report">
+  <div class="loader-aurora" aria-hidden="true"></div>
+  <div class="loader-inner">
+    <span class="loader-kicker">Priya Nair · 60 min interview</span>
+    <div class="pixel-builder" id="pixel-builder" aria-hidden="true"></div>
+    <h1 class="loader-title">Building the interview report</h1>
+    <p class="loader-copy" id="loader-copy">Replaying the session…</p>
+    <div class="loader-bar"><div class="loader-bar-fill" id="loader-bar-fill"></div></div>
+  </div>
+</div>
+
 <div class="page">
 
   <!-- ── Header ──────────────────────────────────────────────────────────── -->
@@ -40,17 +55,18 @@
     <div class="grid-ai">
 
       <!-- Left column -->
-      <div class="col">
+      <div class="col aia-left">
         <div class="section-title">
           <h2>Interview Report Draft</h2>
           <button class="btn btn-outline btn-sm"><i class="ti ti-copy"></i> Copy</button>
         </div>
 
+        <div class="aia-scroll">
         <div class="card card-pad report-body">
           <div>
             <div class="summary-head">
               <h3>Summary</h3>
-              <button class="link-btn">Edit</button>
+              <button class="link-btn" data-edit="summary">Edit</button>
             </div>
             <p class="summary-text">
               Priya worked through three tickets over the hour, using the AI agent deliberately
@@ -64,20 +80,28 @@
             <h4>Highlights</h4>
             <ul class="point-list">
               <li class="point">
-                <span class="point-text">Over 5 years of experience in technical pre-sales, consulting, and solution engineering.</span>
-                <span class="point-meta"><i class="ti ti-note"></i> Note</span>
+                <span class="point-text">Clarified the ticket's scope before involving the AI.</span>
+                <button class="point-meta point-meta--note" data-jump-note="scope" title="View interviewer note">
+                  <i class="ti ti-note"></i> Note
+                </button>
               </li>
               <li class="point">
                 <span class="point-text">Pushed back on an incorrect AI caching suggestion instead of accepting it.</span>
-                <span class="point-meta"><i class="ti ti-clock"></i> 0:52</span>
+                <button class="point-meta point-meta--ts" data-jump-ts="0:52" title="Jump to 0:52 in the transcript">
+                  <i class="ti ti-clock"></i> 0:52
+                </button>
               </li>
               <li class="point">
-                <span class="point-text">Began the caching fix before defining done.</span>
-                <span class="point-meta"><i class="ti ti-clock"></i> 0:52</span>
+                <span class="point-text">Began the caching fix before defining what “done” meant.</span>
+                <button class="point-meta point-meta--ts" data-jump-ts="3:14" title="Jump to 3:14 in the transcript">
+                  <i class="ti ti-clock"></i> 3:14
+                </button>
               </li>
               <li class="point">
                 <span class="point-text">Shipped the cache fix without a verifying test.</span>
-                <span class="point-meta"><i class="ti ti-note"></i> Note</span>
+                <button class="point-meta point-meta--note" data-jump-note="no-test" title="View interviewer note">
+                  <i class="ti ti-note"></i> Note
+                </button>
               </li>
             </ul>
           </div>
@@ -86,51 +110,99 @@
             <h4>Watch-outs</h4>
             <ul class="point-list">
               <li class="point">
-                <span class="point-text">Began the caching fix before defining done.</span>
-                <span class="point-meta"><i class="ti ti-clock"></i> 0:52</span>
+                <span class="point-text">Began the caching fix before defining what “done” meant.</span>
+                <button class="point-meta point-meta--ts" data-jump-ts="3:14" title="Jump to 3:14 in the transcript">
+                  <i class="ti ti-clock"></i> 3:14
+                </button>
               </li>
               <li class="point">
                 <span class="point-text">Shipped the cache fix without a verifying test.</span>
-                <span class="point-meta"><i class="ti ti-clock"></i> 0:52</span>
+                <button class="point-meta point-meta--ts" data-jump-ts="5:02" title="Jump to 5:02 in the transcript">
+                  <i class="ti ti-clock"></i> 5:02
+                </button>
               </li>
             </ul>
           </div>
         </div>
+        </div><!-- /.aia-scroll -->
 
-        <div class="chips">
-          <button class="chip">Create a report in custom format</button>
-          <button class="chip">Refine the draft</button>
-        </div>
-
-        <div class="composer">
-          <div class="composer-inner">
-            <input type="text" placeholder="Type your questions about the interview or request edits for the interview report here." aria-label="Ask about the interview">
-            <button class="icon-round" aria-label="Use voice input"><i class="ti ti-microphone"></i></button>
-            <button class="icon-round fg" aria-label="Send"><i class="ti ti-send"></i></button>
+        <div class="aia-dock">
+          <div class="chips" id="chips">
+            <button class="chip">Refine the draft</button>
+            <button class="chip">Create a report in custom format</button>
           </div>
-        </div>
+
+          <div class="composer">
+            <div class="composer-inner">
+              <input type="text" placeholder="Type your questions about the interview or request edits for the interview report here." aria-label="Ask about the interview">
+              <button class="icon-round" aria-label="Use voice input"><i class="ti ti-microphone"></i></button>
+              <button class="icon-round fg" aria-label="Send"><i class="ti ti-send"></i></button>
+            </div>
+          </div>
+        </div><!-- /.aia-dock -->
       </div>
 
       <!-- Right column -->
       <div class="col">
         <div class="section-title"><h2>Interview Report Draft</h2></div>
 
-        <button class="select-trigger" aria-label="Signal capture filter">
-          <span class="lead"><i class="ti ti-eye"></i></span>
-          <span class="val">4 Signals Captured</span>
-          <span class="caret"><i class="ti ti-chevron-down"></i></span>
-        </button>
+        <!-- Signals: 7 total to look for; only the 4 captured are shown. Collapsed by default. -->
+        <div class="signals" data-open="false">
+          <button class="signals-trigger" aria-expanded="false" aria-controls="signals-list">
+            <span class="lead"><i class="ti ti-eye"></i></span>
+            <span class="val">4 Signals Captured</span>
+            <span class="count">of 7</span>
+            <span class="caret"><i class="ti ti-chevron-down"></i></span>
+          </button>
+          <div class="signals-list" id="signals-list" hidden>
+            <div class="signal">
+              <span class="signal-status captured"><i class="ti ti-circle-check-filled"></i></span>
+              <div class="signal-body">
+                <p class="signal-q">Did they clarify before involving AI?</p>
+                <p class="signal-obs">Clarified the ticket's scope before involving the AI.</p>
+              </div>
+              <button class="signal-meta" data-jump-note="scope" title="View interviewer note"><i class="ti ti-note"></i> Note</button>
+            </div>
+            <div class="signal">
+              <span class="signal-status captured"><i class="ti ti-circle-check-filled"></i></span>
+              <div class="signal-body">
+                <p class="signal-q">Are they challenging AI output?</p>
+                <p class="signal-obs">Pushed back on an incorrect AI caching suggestion instead of accepting it.</p>
+              </div>
+              <button class="signal-meta" data-jump-ts="0:52" title="Jump to 0:52 in the transcript"><i class="ti ti-clock"></i> 0:52</button>
+            </div>
+            <div class="signal">
+              <span class="signal-status concern"><i class="ti ti-alert-triangle-filled"></i></span>
+              <div class="signal-body">
+                <p class="signal-q">Did they define done before building?</p>
+                <p class="signal-obs">Began the caching fix before defining what “done” meant.</p>
+              </div>
+              <button class="signal-meta" data-jump-ts="3:14" title="Jump to 3:14 in the transcript"><i class="ti ti-clock"></i> 3:14</button>
+            </div>
+            <div class="signal">
+              <span class="signal-status concern"><i class="ti ti-alert-triangle-filled"></i></span>
+              <div class="signal-body">
+                <p class="signal-q">Are they proving it with tests?</p>
+                <p class="signal-obs">Shipped the cache fix without a verifying test.</p>
+              </div>
+              <button class="signal-meta" data-jump-ts="5:02" title="Jump to 5:02 in the transcript"><i class="ti ti-clock"></i> 5:02</button>
+            </div>
+          </div>
+        </div>
 
-        <div class="card card-pad">
+        <div class="card card-pad" id="notes-card">
           <div class="notes-head">
-            <h3>Your notes</h3>
+            <div class="notes-head-row">
+              <h3>Your notes</h3>
+              <button class="link-btn" data-edit="notes">Edit</button>
+            </div>
             <p class="notes-sub">Captured during the interview</p>
           </div>
-          <ul class="point-list" style="margin-top: var(--space-3);">
-            <li class="point"><span class="point-text">Clarified scope before involving the AI</span></li>
-            <li class="point"><span class="point-text">Shipped the cache fix without a test</span></li>
+          <ul class="point-list" id="notes-list" style="margin-top: var(--space-3);">
+            <li class="point note-item" data-note-id="scope"><span class="point-text">Clarified scope before involving the AI</span></li>
+            <li class="point note-item" data-note-id="no-test"><span class="point-text">Shipped the cache fix without a verifying test</span></li>
           </ul>
-          <input class="add-note" type="text" placeholder="+ Add a note…">
+          <input class="add-note" id="add-note" type="text" placeholder="+ Add a note…" aria-label="Add a note">
         </div>
       </div>
 
@@ -150,17 +222,19 @@
           <p class="pb-sub">Revisit the entire session to see it for yourself</p>
         </div>
 
-        <div class="video">
-          <div class="video-top">
-            <span class="vchip">29 minutes</span>
-            <span class="vchip live">Start Interview</span>
-          </div>
-          <div class="vbubble">Thanks for joining today! To start, could you give me a quick overview of your course work?</div>
-          <div class="vpip"></div>
-          <button class="vplay" aria-label="Play recording"><i class="ti ti-player-play-filled"></i></button>
-          <div class="video-bottom">
-            <i class="ti ti-settings"></i>
-            <i class="ti ti-maximize"></i>
+        <div class="video-fit">
+          <div class="video">
+            <div class="video-top">
+              <span class="vchip">29 minutes</span>
+              <span class="vchip live">Start Interview</span>
+            </div>
+            <div class="vbubble">Let's start with the first ticket — the dashboard counts are stale. How do you want to approach it?</div>
+            <div class="vpip"></div>
+            <button class="vplay" aria-label="Play recording"><i class="ti ti-player-play-filled"></i></button>
+            <div class="video-bottom">
+              <i class="ti ti-settings"></i>
+              <i class="ti ti-maximize"></i>
+            </div>
           </div>
         </div>
 
@@ -243,38 +317,153 @@
 </div><!-- /.page -->
 
 <script>
+  // ── Page loader: build the report "in the backend", then reveal ──────────
+  (function buildLoader() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Pixel "building blocks" — columns rise to form a chart-like silhouette.
+    const builder = document.getElementById('pixel-builder');
+    const HEIGHTS = [3, 5, 4, 6, 7, 5];
+    HEIGHTS.forEach((h, c) => {
+      const col = document.createElement('div');
+      col.className = 'pixel-col';
+      for (let r = 0; r < h; r++) {
+        const cell = document.createElement('div');
+        cell.className = 'pixel-cell';
+        cell.style.animationDelay = (c * 0.13 + r * 0.09).toFixed(2) + 's';
+        const t = h > 1 ? r / (h - 1) : 1; // 0 = bottom, 1 = top
+        // Retro monochrome: near-black blocks, a touch lighter toward the top.
+        cell.style.background =
+          'color-mix(in srgb, #3a3a42 ' + Math.round(t * 45) + '%, #141419)';
+        col.appendChild(cell);
+      }
+      builder.appendChild(col);
+    });
+
+    // Smart, dynamic status copy to keep the user engaged while it "builds".
+    const COPY = [
+      'Replaying the 18-minute session…',
+      'Labeling speakers in the transcript…',
+      'Detecting captured signals…',
+      'Pinning each signal to its moment…',
+      'Linking your notes to the timeline…',
+      'Reviewing the code submission…',
+      'Drafting highlights & watch-outs…',
+    ];
+    const copyEl = document.getElementById('loader-copy');
+    copyEl.textContent = COPY[0];
+    let ci = 0;
+    const STEP = 1150;
+    const copyTimer = setInterval(() => {
+      ci = (ci + 1) % COPY.length;
+      copyEl.style.opacity = '0';
+      setTimeout(() => {
+        copyEl.textContent = COPY[ci];
+        copyEl.style.opacity = '1';
+      }, 170);
+    }, STEP);
+
+    const DURATION = reduce ? 900 : 5600;
+
+    // Drive the progress bar to full over the build duration.
+    const fill = document.getElementById('loader-bar-fill');
+    requestAnimationFrame(() => {
+      fill.style.transition = 'width ' + (DURATION - 250) + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+      fill.style.width = '100%';
+    });
+
+    // Reveal the report.
+    setTimeout(() => {
+      clearInterval(copyTimer);
+      const loader = document.getElementById('loader');
+      loader.classList.add('loader--done');
+      document.body.classList.remove('loading');
+      loader.addEventListener('transitionend', () => loader.remove(), { once: true });
+      setTimeout(() => loader.remove(), 800); // fallback
+    }, DURATION);
+  })();
+
   // ── Tab switching ──────────────────────────────────────────────────────
   const tabs = document.querySelectorAll('.tab');
   const panels = document.querySelectorAll('.tab-panel');
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-      panels.forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tab.dataset.tab));
-    });
-  });
+  function selectTab(tab) {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    panels.forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tab.dataset.tab));
+    // AI Assist and Playback lock to the viewport and scroll their content internally.
+    document.body.classList.toggle('pb-active', tab.dataset.tab === 'playback');
+    document.body.classList.toggle('aia-active', tab.dataset.tab === 'ai-assist');
+  }
+  tabs.forEach((tab) => tab.addEventListener('click', () => selectTab(tab)));
+  // Initialize lock state for the tab that is active on load (AI Assist).
+  selectTab([...tabs].find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0]);
 
   // ── Transcript data ────────────────────────────────────────────────────
+  // Timestamps here are the targets the Summary highlights/watch-outs link to
+  // (0:52 = pushed back on the AI, 3:14 = began the fix, 5:02 = shipped no test).
+  const CANDIDATE = 'Priya N';
   const TRANSCRIPT = [
-    { who: 'Interviewer', time: '0:00', text: 'Hi Jordan! Thanks for joining this automated screening. Could you start by telling me a bit about your academic background?' },
-    { who: 'Jordan T', time: '0:52', text: "Sure. I'm currently pursuing an MS in Computer Science at Stanford University. I completed my BS in Computer Engineering last year." },
-    { who: 'Interviewer', time: '1:14', text: "Great. Can you share what technical areas or courses you've focused on during your studies?" },
-    { who: 'Jordan T', time: '2:53', text: "I've taken courses in algorithms, operating systems, and distributed systems. I also worked on projects involving data pipelines and database indexing." },
-    { who: 'Interviewer', time: '0:00', text: 'Which programming languages are you most comfortable with?' },
-    { who: 'Jordan T', time: '2:53', text: "I've taken courses in algorithms, operating systems, and distributed systems. I also worked on projects involving data pipelines and database indexing." },
-    { who: 'Interviewer', time: '0:00', text: 'Which programming languages are you most comfortable with?' },
-    { who: 'Jordan T', time: '2:53', text: "Mainly C++ and Java. I've used them for most academic and personal projects." },
+    { who: 'Interviewer', time: '0:00', text: "Let's start with the first ticket — the dashboard counts are stale. How do you want to approach it?" },
+    { who: 'Priya N', time: '0:18', text: "Before I bring in the AI, I want to be clear on scope. The bug is the cached count not refreshing, so I'll keep this to the cache layer and leave the aggregation query alone." },
+    { who: 'Interviewer', time: '0:40', text: 'Sounds good. Go ahead and pull in the assistant.' },
+    { who: 'Priya N', time: '0:52', text: "The AI is suggesting I drop the cache on every write — that's not right, it would tank read performance. I'm going to push back and ask it for targeted invalidation instead." },
+    { who: 'Interviewer', time: '2:05', text: "Good catch. What's your plan for the fix?" },
+    { who: 'Priya N', time: '3:14', text: "I'll start wiring up the cache invalidation now and see how it behaves." },
+    { who: 'Interviewer', time: '4:30', text: "Before you commit — how will you know it's actually fixed?" },
+    { who: 'Priya N', time: '5:02', text: "I think it's good, so I'll ship it. I didn't add a test for the invalidation, but the manual check passed." },
   ];
   const tEl = document.getElementById('transcript');
   TRANSCRIPT.forEach((row) => {
-    const isCand = row.who === 'Jordan T';
+    const isCand = row.who === CANDIDATE;
     const div = document.createElement('div');
     div.className = 't-row ' + (isCand ? 'candidate' : 'interviewer');
+    div.dataset.ts = row.time;
     div.innerHTML =
       '<div class="t-meta"><span class="t-speaker">' + row.who + '</span>' +
       '<span class="t-time">' + row.time + '</span></div>' +
       '<p class="t-text">' + row.text + '</p>';
     tEl.appendChild(div);
   });
+
+  // ── Cross-links: Summary timestamps → transcript, Notes → notes panel ────
+  function flash(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth; // restart the animation if re-clicked
+    el.classList.add(cls);
+    el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+  }
+  const playbackTab = [...tabs].find((t) => t.dataset.tab === 'playback');
+  document.querySelectorAll('[data-jump-ts]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (playbackTab) selectTab(playbackTab);
+      const row = tEl.querySelector('.t-row[data-ts="' + btn.dataset.jumpTs + '"]');
+      if (row) requestAnimationFrame(() => {
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        flash(row, 'flash');
+      });
+    });
+  });
+  document.querySelectorAll('[data-jump-note]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const note = document.querySelector('[data-note-id="' + btn.dataset.jumpNote + '"]');
+      if (note) {
+        note.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        flash(note, 'flash-note');
+      }
+    });
+  });
+
+  // ── Signals disclosure — collapsed by default, expands to captured signals ─
+  const signals = document.querySelector('.signals');
+  if (signals) {
+    const trigger = signals.querySelector('.signals-trigger');
+    const list = signals.querySelector('.signals-list');
+    trigger.addEventListener('click', () => {
+      const open = signals.dataset.open === 'true';
+      signals.dataset.open = String(!open);
+      trigger.setAttribute('aria-expanded', String(!open));
+      list.hidden = open;
+    });
+  }
 
   // ── Code editor content ────────────────────────────────────────────────
   const CODE = [
@@ -296,6 +485,73 @@
   ];
   document.getElementById('gutter').innerHTML = CODE.map((_, i) => '<div>' + (i + 1) + '</div>').join('');
   document.getElementById('code').textContent = CODE.join('\n');
+
+  // ── "Update the summary" nudge chip ──────────────────────────────────────
+  const chips = document.getElementById('chips');
+  const composerInput = document.querySelector('.composer-inner input');
+  function showUpdateChip() {
+    let chip = chips.querySelector('.chip--update');
+    if (!chip) {
+      chip = document.createElement('button');
+      chip.className = 'chip chip--update';
+      chip.innerHTML = '<i class="ti ti-sparkles"></i> Update the summary';
+      chip.addEventListener('click', () => {
+        chip.classList.remove('chip--nudge');
+        if (composerInput) {
+          composerInput.value = 'Update the summary to reflect my latest notes.';
+          composerInput.focus();
+        }
+      });
+      chips.prepend(chip);
+    }
+    // (re)play the subtle appear + pulse nudge
+    chip.classList.remove('chip--nudge');
+    void chip.offsetWidth;
+    chip.classList.add('chip--nudge');
+  }
+
+  // ── Inline editing: Summary (+ Highlights/Watch-outs) and Your notes ──────
+  function setupEditor(triggerSelector, container, editableSelector, onSave) {
+    const trigger = document.querySelector(triggerSelector);
+    if (!trigger || !container) return;
+    trigger.addEventListener('click', () => {
+      const editing = container.classList.toggle('editing');
+      container.querySelectorAll(editableSelector).forEach((el) => {
+        if (editing) el.setAttribute('contenteditable', 'plaintext-only');
+        else el.removeAttribute('contenteditable');
+      });
+      trigger.textContent = editing ? 'Save' : 'Edit';
+      trigger.classList.toggle('is-saving', editing);
+      if (editing) {
+        const first = container.querySelector(editableSelector);
+        if (first) first.focus();
+      } else if (onSave) {
+        onSave();
+      }
+    });
+  }
+  setupEditor('[data-edit="summary"]', document.querySelector('.report-body'), '.summary-text, .point-text');
+  setupEditor('[data-edit="notes"]', document.getElementById('notes-card'), '.point-text', showUpdateChip);
+
+  // ── Add a note (Enter to commit) ─────────────────────────────────────────
+  const addNote = document.getElementById('add-note');
+  const notesList = document.getElementById('notes-list');
+  let noteSeq = 0;
+  addNote.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const text = addNote.value.trim();
+    if (!text) return;
+    const li = document.createElement('li');
+    li.className = 'point note-item';
+    li.dataset.noteId = 'user-' + ++noteSeq;
+    li.innerHTML = '<span class="point-text"></span>';
+    li.querySelector('.point-text').textContent = text;
+    notesList.appendChild(li);
+    addNote.value = '';
+    flash(li, 'flash-note');
+    showUpdateChip();
+  });
 </script>
 </body>
 </html>
