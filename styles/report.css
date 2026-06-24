@@ -26,6 +26,7 @@
   /* ─── Accents ──────────────────────────────────────────────────────────── */
   --link:        #4763e4;   /* interviewer label / info */
   --success:     #05c770;
+  --warning:     #d9870b;
   --destructive: #e12a43;
 
   /* ─── Typography ───────────────────────────────────────────────────────── */
@@ -60,8 +61,7 @@
 
   --card-shadow:
     0 2px 4px rgba(20, 20, 25, 0.04),
-    0 1px 2px -1px rgba(20, 20, 25, 0.06),
-    0 0 0 1px rgba(20, 20, 25, 0.06);
+    0 1px 2px -1px rgba(20, 20, 25, 0.06);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -78,6 +78,122 @@ html, body {
 [hidden] { display: none !important; }
 button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
 ul { list-style: none; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   PAGE LOADER — lime aurora backdrop + pixel "building blocks" + smart copy
+   ══════════════════════════════════════════════════════════════════════════ */
+body.loading { overflow: hidden; }
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfff5 60%, #f3ffe6 100%);
+  transition: opacity 550ms ease;
+}
+.loader--done { opacity: 0; pointer-events: none; }
+
+/* A soft lime "mystery ball" that drifts around the screen */
+.loader-aurora {
+  position: absolute;
+  width: 48vmax;
+  height: 48vmax;
+  top: 50%;
+  left: 50%;
+  margin: -24vmax 0 0 -24vmax;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--primary) 32%, transparent) 0%, transparent 62%);
+  filter: blur(56px);
+  animation: ball-orbit 15s ease-in-out infinite;
+}
+@keyframes ball-orbit {
+  0%   { transform: translate(-28%, -18%) scale(1); }
+  25%  { transform: translate(26%, -26%) scale(1.06); }
+  50%  { transform: translate(30%, 24%) scale(1); }
+  75%  { transform: translate(-24%, 28%) scale(1.04); }
+  100% { transform: translate(-28%, -18%) scale(1); }
+}
+
+.loader-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  text-align: center;
+  padding: var(--space-6);
+}
+.loader-kicker {
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+.loader-title {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--foreground);
+}
+.loader-copy {
+  min-height: 22px;
+  font-size: var(--text-body-lg);
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  transition: opacity 180ms ease;
+}
+
+/* Pixel "building blocks" — black retro-screen blocks assemble bottom-up.
+   Height is intentionally auto so the tallest column never overlaps the name. */
+.pixel-builder {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  margin: var(--space-2) 0 var(--space-2);
+}
+.pixel-col { display: flex; flex-direction: column-reverse; gap: 5px; }
+.pixel-cell {
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--foreground);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: scale(0.2) translateY(8px);
+  animation: pixel-pop 2.2s ease-in-out infinite both;
+}
+@keyframes pixel-pop {
+  0%        { opacity: 0; transform: scale(0.2) translateY(8px); }
+  14%       { opacity: 1; transform: scale(1) translateY(0); }
+  72%       { opacity: 1; transform: scale(1) translateY(0); }
+  90%, 100% { opacity: 0; transform: scale(0.2) translateY(8px); }
+}
+
+/* Progress bar */
+.loader-bar {
+  width: 260px;
+  max-width: 70vw;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  overflow: hidden;
+}
+.loader-bar-fill {
+  width: 0;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--primary-strong), var(--primary));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-aurora, .pixel-cell { animation: none; }
+  .pixel-cell { opacity: 1; transform: none; }
+}
 
 /* ── Page shell ──────────────────────────────────────────────────────────── */
 .page {
@@ -181,6 +297,7 @@ ul { list-style: none; }
 /* ── Card ────────────────────────────────────────────────────────────────── */
 .card {
   background: var(--card);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--card-shadow);
   overflow: hidden;
@@ -239,6 +356,38 @@ ul { list-style: none; }
 }
 .point-meta i { font-size: 15px; }
 
+/* Clickable summary meta — timestamps jump to the transcript, notes to the notes panel */
+button.point-meta {
+  border-radius: var(--radius-sm);
+  padding: 2px 4px;
+  margin: -2px -4px;
+  transition: color 150ms ease, background 150ms ease;
+}
+button.point-meta:hover { color: var(--foreground); background: var(--muted); }
+button.point-meta:hover i { color: var(--foreground); }
+button.point-meta:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+
+/* Note items in the notes panel — give the highlight room to breathe */
+.note-item {
+  border-radius: var(--radius-md);
+  padding: 4px 8px;
+  margin: 0 -8px;
+}
+
+/* Flash affordances when a summary link is clicked */
+.t-row.flash { animation: aurora-ring 1.8s ease-out; }
+.note-item.flash-note { animation: aurora-fill 1.8s ease-out; }
+@keyframes aurora-ring {
+  0%, 55% {
+    box-shadow: 0 0 0 2px var(--primary), 0 0 0 5px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0); }
+}
+@keyframes aurora-fill {
+  0%, 55% { background: color-mix(in srgb, var(--primary) 45%, transparent); }
+  100% { background: transparent; }
+}
+
 /* Suggestion chips */
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .chip {
@@ -252,19 +401,60 @@ ul { list-style: none; }
 }
 .chip:hover { background: var(--border-alpha); }
 
+/* "Update the summary" — aurora-highlighted chip that nudges the user that the
+   AI can now refresh the summary from their latest notes. */
+.chip--update {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--primary) 16%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 75%, var(--border));
+  color: var(--foreground);
+}
+.chip--update i { font-size: 15px; color: var(--primary-strong); }
+.chip--update:hover { background: color-mix(in srgb, var(--primary) 26%, var(--card)); }
+.chip--nudge { animation: chip-in 360ms ease-out, chip-pulse 1.5s ease-out 360ms 2; }
+@keyframes chip-in {
+  from { opacity: 0; transform: translateY(5px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes chip-pulse {
+  0%, 100% {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 75%, var(--border)),
+                0 0 0 0 color-mix(in srgb, var(--primary) 0%, transparent);
+  }
+  45% {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 75%, var(--border)),
+                0 0 0 5px color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+}
+
+/* Inline editing affordance (Summary + Highlights/Watch-outs + Notes) */
+[contenteditable] {
+  outline: none;
+  border-radius: var(--radius-sm);
+  padding: 3px 6px;
+  margin: -3px -6px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border);
+  cursor: text;
+  transition: box-shadow 150ms ease;
+}
+[contenteditable]:focus { box-shadow: inset 0 0 0 1.5px var(--ring); }
+
+/* Edit → Save toggle: Save reads as a small aurora action */
+.link-btn { cursor: pointer; }
+.link-btn.is-saving {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--foreground);
+  font-weight: 600;
+}
+.link-btn.is-saving:hover { background: var(--primary-strong); color: var(--foreground); }
+
 /* Chat composer with aurora glow */
 .composer { position: relative; }
-.composer::before {
-  content: "";
-  position: absolute;
-  inset: -8px -24px -32px;
-  z-index: -1;
-  border-radius: 40px;
-  background: radial-gradient(60% 80% at 50% 120%, var(--primary) 0%, transparent 70%);
-  opacity: 0.7;
-  filter: blur(28px);
-  pointer-events: none;
-}
 .composer-inner {
   display: flex;
   align-items: center;
@@ -299,29 +489,130 @@ ul { list-style: none; }
 .icon-round.fg { color: var(--foreground); }
 .icon-round i { font-size: 19px; }
 
-/* Right column — Signals select */
-.select-trigger {
+/* ── AI Assist: viewport-locked; chips + composer docked to the bottom ───── */
+/* The summary scrolls behind a frosted dock; the dock carries the Figma aurora
+   gradient. Reverts to normal flow on stacked widths (see media query). */
+body.aia-active { overflow: hidden; }
+body.aia-active .page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding-bottom: 0;
+}
+#tab-ai-assist.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#tab-ai-assist .grid-ai { flex: 1; min-height: 0; }
+#tab-ai-assist .grid-ai > .col:last-child { align-self: start; }  /* notes column keeps natural height */
+#tab-ai-assist .aia-left { position: relative; min-height: 0; }
+#tab-ai-assist .aia-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 210px;  /* clearance so summary can scroll fully above the dock */
+}
+
+.aia-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-1) calc(var(--space-5) * 1.5);
+  /* Frost the content scrolling underneath… */
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  /* Soften BOTH edges so the frost + glow fade in/out instead of a hard box.
+     The bottom fade sits in the empty padding below the input, so the field
+     itself is never dimmed. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 86%, transparent 100%);
+  /* Figma aurora: a soft green radial centered behind the input that fades out
+     smoothly on every side — never clipped to a rectangle. */
+  background:
+    radial-gradient(78% 104% at 50% 72%,
+      color-mix(in srgb, var(--primary) 42%, transparent) 0%,
+      color-mix(in srgb, var(--primary) 14%, transparent) 45%,
+      transparent 72%),
+    linear-gradient(to top,
+      color-mix(in srgb, var(--background) 72%, transparent) 0%,
+      color-mix(in srgb, var(--background) 34%, transparent) 55%,
+      transparent 100%);
+}
+
+/* Right column — Signals disclosure (collapsed → captured signals) */
+.signals {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.signals-trigger {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   width: 100%;
   height: 40px;
   padding: 0 var(--space-3);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   font-size: var(--text-body-md);
   font-weight: 500;
   color: var(--foreground);
-  transition: border-color 150ms ease;
+  transition: background 150ms ease;
 }
-.select-trigger:hover { border-color: var(--muted-foreground); }
-.select-trigger .lead { color: var(--muted-foreground); display: inline-flex; }
-.select-trigger .lead i { font-size: 17px; }
-.select-trigger .val { flex: 1; text-align: left; }
-.select-trigger .caret { color: var(--muted-foreground); display: inline-flex; }
+.signals-trigger:hover { background: var(--muted); }
+.signals-trigger .lead { color: var(--muted-foreground); display: inline-flex; }
+.signals-trigger .lead i { font-size: 17px; }
+.signals-trigger .val { flex: 1; text-align: left; }
+.signals-trigger .count { color: var(--muted-foreground); font-weight: 400; }
+.signals-trigger .caret { color: var(--muted-foreground); display: inline-flex; transition: transform 200ms ease; }
+.signals[data-open="true"] .signals-trigger .caret { transform: rotate(180deg); }
+
+.signals-list {
+  border-top: 1px solid var(--border);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+}
+.signal {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+.signal + .signal { border-top: 1px solid var(--border); }
+.signal-status { flex-shrink: 0; display: inline-flex; margin-top: 1px; }
+.signal-status i { font-size: 18px; }
+.signal-status.captured i { color: var(--success); }
+.signal-status.concern i { color: var(--warning); }
+.signal-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.signal-q { font-size: var(--text-body-md); font-weight: 500; color: var(--foreground); }
+.signal-obs { font-size: var(--text-body-sm); line-height: 18px; color: var(--muted-foreground); }
+.signal-meta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body-sm);
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  transition: color 150ms ease, background 150ms ease;
+}
+.signal-meta i { font-size: 15px; }
+.signal-meta:hover { color: var(--foreground); background: var(--muted); }
+.signal-meta:hover i { color: var(--foreground); }
+.signal-meta:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 
 /* Notes card */
+.notes-head-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .notes-head h3 { font-size: var(--text-title-sm); font-weight: 700; }
 .notes-sub { color: var(--muted-foreground); font-size: var(--text-body-md); margin-top: 2px; }
 .add-note {
@@ -450,6 +741,76 @@ ul { list-style: none; }
 .t-row.interviewer .t-speaker { color: var(--link); }
 .t-time { font-size: var(--text-body-sm); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .t-text { font-size: var(--text-body-md); line-height: 20px; }
+
+/* ── Playback: lock to viewport, scroll the transcript inside its card ────── */
+/* When the Playback tab is active, the page becomes a viewport-height flex
+   shell (no page scroll). The player card keeps its natural height; the
+   transcript card fills the remaining height and scrolls internally. */
+body.pb-active { overflow: hidden; }
+body.pb-active .page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding-bottom: var(--space-6);
+}
+#tab-playback.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#tab-playback .grid-pb {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+#tab-playback .grid-pb > .card { min-height: 0; display: flex; flex-direction: column; }
+/* Player card: header + video (scales to fit) + scrubber, all within the row height */
+#tab-playback .video-fit {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+#tab-playback .video {
+  margin-top: 0;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+/* Transcript card: header stays, list scrolls inside */
+#tab-playback .transcript {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-1);
+}
+
+@media (max-width: 1080px) {
+  /* Stacked layout: let the page scroll normally again. */
+  body.pb-active, body.aia-active { overflow: auto; }
+  body.pb-active .page, body.aia-active .page { display: block; height: auto; padding-bottom: 80px; }
+  #tab-playback.active, #tab-playback .grid-pb { display: block; }
+  #tab-playback .video-fit { display: block; flex: none; }
+  #tab-playback .video { width: 100%; height: auto; max-height: none; }
+  #tab-playback .transcript { overflow: visible; flex: none; }
+
+  #tab-ai-assist.active { display: block; }
+  #tab-ai-assist .aia-scroll { overflow: visible; padding-bottom: 0; }
+  #tab-ai-assist .aia-dock {
+    position: static;
+    padding: var(--space-5) 0 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
 
 /* ============================================================================
    TAB 3 · CODE REVIEW
